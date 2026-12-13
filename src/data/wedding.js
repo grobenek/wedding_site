@@ -5,4 +5,4 @@ export const DAY_NAME  = 'Sobota';
 export const LOCATION  = 'KPU, Poltár, Slovensko';
 
 // ISO datetime for the countdown script
-export const DATE_ISO  = '2027-05-15T14:00:00';
+export const DATE_ISO  = '2027-05-15T16:00:00';
