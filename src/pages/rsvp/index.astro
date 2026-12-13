@@ -16,6 +16,11 @@ import Layout from '../../layouts/Layout.astro';
       Prosíme o potvrdenie Vašej účasti do <strong>1. februára 2027</strong>.
     </p>
 
+    <p id="invite-greeting" class="form-notice" hidden>
+      Pozvánka pre: <strong id="invite-names"></strong><br />
+      <a class="email-link" href="#" id="not-you">Nie ste to vy? Vyplniť ručne</a>
+    </p>
+
     <p id="no-token-notice" class="form-notice" hidden>
       Nerozoznali sme váš pozvánkový kód. Nevadí — stačí, ak do poľa nižšie vypíšete mená všetkých, ktorí prídu (oddelené čiarkou). Ak máte problém, napíšte nám na <a class="email-link" href="mailto:peter.szathmary@szathmary.sk">peter.szathmary@szathmary.sk</a>.
     </p>
@@ -116,8 +121,23 @@ import Layout from '../../layouts/Layout.astro';
 </Layout>
 
 <script is:inline>
+  // Remember the QR invite so guests who browse away (menu, info page) still get it back on /rsvp.
+  const savedInvite = localStorage.getItem('invite');
+  if (new URLSearchParams(location.search).has('id')) {
+    localStorage.setItem('invite', location.search);
+  } else if (savedInvite) {
+    location.replace(location.pathname + savedInvite);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
+    if (!params.has('id') && savedInvite) return; // redirecting to the saved invite
+
+    document.getElementById('not-you').addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('invite');
+      location.href = location.pathname;
+    });
 
     // ── Pre-fill from QR code URL ──────────────────────────
     const tokenInput = document.getElementById('token');
@@ -141,6 +161,15 @@ import Layout from '../../layouts/Layout.astro';
     const guestsField     = document.getElementById('guests-field');
     const guestsChecklist = document.getElementById('guests-checklist');
     const nameField       = document.getElementById('name-field');
+
+    if (isTokenPresent) {
+      document.getElementById('invite-names').textContent = hasGuestList
+        ? guestNames.length > 1
+          ? guestNames.slice(0, -1).join(', ') + ' a ' + guestNames.at(-1)
+          : guestNames[0]
+        : 'Vás';
+      document.getElementById('invite-greeting').hidden = false;
+    }
 
     if (hasGuestList) {
       // Checkbox-list mode: known household, render one checkbox per guest.
