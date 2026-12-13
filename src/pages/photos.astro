@@ -13,6 +13,7 @@ const PHOTOS_URL = 'https://photos.google.com/share/YOUR_ALBUM_ID';
 const PASSWORD   = 'svadba2026';  // TODO: change this
 ---
 
+<!DOCTYPE html>
 <html lang="sk">
 <head>
   <meta charset="UTF-8" />
@@ -22,16 +23,14 @@ const PASSWORD   = 'svadba2026';  // TODO: change this
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300&family=Figtree:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400&family=Bellefair&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/styles/global.css" />
 </head>
 <body>
-  <!-- PASSWORD GATE — shown by default -->
   <div class="gate" id="gate">
-    <p class="label" style="margin-bottom: 1rem;">Súkromný album</p>
-    <h1 class="gate-heading display">Fotky</h1>
+    <p class="label">Súkromný album</p>
+    <h1 class="page-title">Fotky</h1>
     <p>Zadajte heslo zo svadobného oznámenia</p>
 
     <div class="gate-input-row">
@@ -48,7 +47,6 @@ const PASSWORD   = 'svadba2026';  // TODO: change this
     <p class="gate-error" id="gate-error" hidden>Nesprávne heslo. Skúste znovu.</p>
   </div>
 
-  <!-- CONTENT — hidden until correct password entered -->
   <div class="page photos-content" id="photos-content" hidden>
     <p class="label">Spomienky</p>
     <h1 class="page-title">Fotky zo svadby</h1>
@@ -81,7 +79,6 @@ const PASSWORD   = 'svadba2026';  // TODO: change this
     sessionStorage.setItem(SESSION_KEY, password);
   }
 
-  // Already authenticated this browser session
   if (sessionStorage.getItem(SESSION_KEY) === password) {
     unlock();
   }
@@ -103,15 +100,9 @@ const PASSWORD   = 'svadba2026';  // TODO: change this
 </script>
 
 <style>
-  .gate-heading {
-    font-size: var(--t-3xl);
-    margin-bottom: var(--s-4);
-  }
-
   .photos-intro {
     color: var(--c-muted);
     margin-bottom: var(--s-8);
-    line-height: 1.7;
   }
 
   .photos-cta {
@@ -123,6 +114,5 @@ const PASSWORD   = 'svadba2026';  // TODO: change this
     font-size: var(--t-sm);
     color: var(--c-muted);
     max-width: 420px;
-    line-height: 1.6;
   }
 </style>

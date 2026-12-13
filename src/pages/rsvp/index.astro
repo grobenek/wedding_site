@@ -1,10 +1,9 @@
 ---
-// ============================================================
-// Web3Forms access key — public by design, safe to hardcode.
-// ============================================================
+// Web3Forms keys are public by design, safe to hardcode
 const WEB3FORMS_KEY = 'e0cfa643-75e6-49db-8505-df89ccff1f2f';
 
 import Layout from '../../layouts/Layout.astro';
+import { EMAIL } from '../../data/wedding.js';
 ---
 
 <Layout title="RSVP · Svadba">
@@ -13,30 +12,31 @@ import Layout from '../../layouts/Layout.astro';
     <h1 class="page-title">No čo, vidíme sa? :)</h1>
 
     <p class="rsvp-intro">
-      Prosíme o potvrdenie Vašej účasti do <strong>1. februára 2027</strong>.
+      Prosíme o potvrdenie Vašej účasti do <strong>1.&nbsp;februára 2027</strong>.
+    </p>
+
+    <p id="invite-greeting" class="form-notice" hidden>
+      Pozvánka pre: <strong id="invite-names"></strong><br />
+      <a class="text-link" href="#" id="not-you">Nie ste to vy? Vyplniť ručne</a>
     </p>
 
     <p id="no-token-notice" class="form-notice" hidden>
-      Nerozoznali sme váš pozvánkový kód. Nevadí — stačí, ak do poľa nižšie vypíšete mená všetkých, ktorí prídu (oddelené čiarkou). Ak máte problém, napíšte nám na <a class="email-link" href="mailto:peter.szathmary@szathmary.sk">peter.szathmary@szathmary.sk</a>.
+      Nerozoznali sme váš pozvánkový kód. Nevadí — stačí, ak do poľa nižšie vypíšete mená všetkých, ktorí prídu (oddelené čiarkou). Ak máte problém, napíšte nám na <a class="text-link" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
     </p>
 
     <form id="rsvp-form" novalidate>
-      <!-- Web3Forms required field -->
       <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
 
-      <!-- Optional but recommended: custom subject line for notification emails -->
       <input type="hidden" name="subject" value="Nová RSVP odpoveď svadba" />
 
       <!-- Honeypot spam trap (Web3Forms convention: must be named exactly this) -->
       <input type="checkbox" name="botcheck" id="botcheck" style="display: none;" />
 
-      <!-- Email from value -->
       <input type="hidden" name="from_name" value="Svadobný organizátor">
 
-      <!-- Hidden: tracking token from QR code -->
       <input type="hidden" name="token" id="token" value="direct" />
 
-      <!-- Guests: free-text fallback when no known guest list (no token / no-guests param) -->
+      <!-- Shown when the URL has no guest list -->
       <div class="field conditional" id="name-field">
         <label for="name">Vaše meno (a mená ďalších, ak prídete viacerí)</label>
         <input
@@ -48,7 +48,6 @@ import Layout from '../../layouts/Layout.astro';
         />
       </div>
 
-      <!-- Attending -->
       <fieldset class="field">
         <legend class="field-legend">Zúčastníte sa?</legend>
         <div class="radio-group">
@@ -63,7 +62,6 @@ import Layout from '../../layouts/Layout.astro';
         </div>
       </fieldset>
 
-      <!-- Guests: checkbox list when invited via QR with known names — shown once attending = yes -->
       <fieldset class="field conditional" id="guests-field" hidden>
         <legend class="field-legend">Kto z vás príde?</legend>
         <div class="radio-group" id="guests-checklist"></div>
@@ -91,7 +89,6 @@ import Layout from '../../layouts/Layout.astro';
         </fieldset>
       </div>
 
-      <!-- Optional message -->
       <div class="field">
         <label for="message">Správa <span class="optional">(voliteľné)</span></label>
         <textarea
@@ -116,10 +113,24 @@ import Layout from '../../layouts/Layout.astro';
 </Layout>
 
 <script is:inline>
+  // Remember the QR invite so guests who browse away (menu, info page) still get it back on /rsvp.
+  const savedInvite = localStorage.getItem('invite');
+  if (new URLSearchParams(location.search).has('id')) {
+    localStorage.setItem('invite', location.search);
+  } else if (savedInvite) {
+    location.replace(location.pathname + savedInvite);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
+    if (!params.has('id') && savedInvite) return; // redirecting to the saved invite
 
-    // ── Pre-fill from QR code URL ──────────────────────────
+    document.getElementById('not-you').addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('invite');
+      location.href = location.pathname;
+    });
+
     const tokenInput = document.getElementById('token');
     const nameInput  = document.getElementById('name');
     const form       = document.getElementById('rsvp-form');
@@ -131,7 +142,6 @@ import Layout from '../../layouts/Layout.astro';
       document.getElementById('no-token-notice').hidden = false;
     }
 
-    // ── Guests: parse "guests" param into a named checkbox list ────
     const rawGuests = params.get('guests');
     const guestNames = rawGuests
       ? decodeURIComponent(rawGuests).split(',').map(s => s.trim()).filter(Boolean)
@@ -142,8 +152,16 @@ import Layout from '../../layouts/Layout.astro';
     const guestsChecklist = document.getElementById('guests-checklist');
     const nameField       = document.getElementById('name-field');
 
+    if (isTokenPresent) {
+      document.getElementById('invite-names').textContent = hasGuestList
+        ? guestNames.length > 1
+          ? guestNames.slice(0, -1).join(', ') + ' a ' + guestNames.at(-1)
+          : guestNames[0]
+        : 'Vás';
+      document.getElementById('invite-greeting').hidden = false;
+    }
+
     if (hasGuestList) {
-      // Checkbox-list mode: known household, render one checkbox per guest.
       guestNames.forEach((guestName, i) => {
         const id = `guest-${i}`;
         const label = document.createElement('label');
@@ -155,11 +173,10 @@ import Layout from '../../layouts/Layout.astro';
       nameField.hidden = true;
       nameInput.removeAttribute('required');
     } else {
-      // Free-text fallback: no known guest list (no token, or token without guests param).
       nameField.hidden = false;
       nameInput.setAttribute('required', '');
 
-      // Backward-compat: still honor a plain "name" param to pre-fill the free-text field.
+      // Older QR links carry a single "name" instead of "guests"
       const rawName = params.get('name');
       if (rawName) nameInput.value = decodeURIComponent(rawName);
     }
@@ -171,7 +188,6 @@ import Layout from '../../layouts/Layout.astro';
     const nightYesRadio        = document.getElementById('night-yes');
     const nightNoRadio         = document.getElementById('night-no');
 
-    // ── Rebuild the night-stay checklist from the currently attending guests ──
     function rebuildNightChecklist() {
       if (!hasGuestList) return;
       const attendingNames = Array.from(guestsChecklist.querySelectorAll('input:checked'))
@@ -196,7 +212,6 @@ import Layout from '../../layouts/Layout.astro';
       });
     }
 
-    // ── Show/hide the names checklist based on the yes/no night answer ────
     function updateNightChecklist() {
       if (!hasGuestList) return;
       const showChecklist = nightYesRadio.checked;
@@ -219,7 +234,6 @@ import Layout from '../../layouts/Layout.astro';
       });
     }
 
-    // ── Show/hide conditional fields based on attending ────
     function updateConditionalFields() {
       const checkedAttending = form.querySelector('input[name="attending"]:checked');
       const isYes = checkedAttending ? checkedAttending.value === 'yes' : false;
@@ -250,7 +264,6 @@ import Layout from '../../layouts/Layout.astro';
     // Run once on load in case the browser auto-filled the radio buttons
     updateConditionalFields();
 
-    // ── Form submission via fetch (no page redirect on POST) ─
     const submitBtn = document.getElementById('submit-btn');
     const errorMsg  = document.getElementById('form-error');
 
@@ -266,7 +279,6 @@ import Layout from '../../layouts/Layout.astro';
       if (hasGuestList) {
         const checked = Array.from(guestsChecklist.querySelectorAll('input:checked'))
           .map(i => i.dataset.guestName);
-        // Require at least one selected guest when attending = yes.
         if (attendingYes && checked.length === 0) return;
         attendeesValue = checked.join(', ');
       } else {
@@ -275,20 +287,11 @@ import Layout from '../../layouts/Layout.astro';
       }
 
       let nightValue = '';
-      if (!nightField.hidden) {
-        if (hasGuestList) {
-          const nightAnswer = form.querySelector('input[name="night_yn"]:checked');
-          if (nightAnswer && nightAnswer.value === 'yes') {
-            const nightChecked = Array.from(nightChecklist.querySelectorAll('input:checked'))
-              .map(i => i.dataset.guestName);
-            nightValue = nightChecked.join(', ');
-          } else if (nightAnswer && nightAnswer.value === 'no') {
-            nightValue = 'no';
-          }
-        } else {
-          const nightAnswer = form.querySelector('input[name="night_yn"]:checked');
-          nightValue = nightAnswer ? nightAnswer.value : '';
-        }
+      const nightAnswer = form.querySelector('input[name="night_yn"]:checked');
+      if (!nightField.hidden && nightAnswer) {
+        nightValue = hasGuestList && nightAnswer.value === 'yes'
+          ? Array.from(nightChecklist.querySelectorAll('input:checked')).map(i => i.dataset.guestName).join(', ')
+          : nightAnswer.value;
       }
 
       submitBtn.disabled    = true;
@@ -331,18 +334,15 @@ import Layout from '../../layouts/Layout.astro';
   .rsvp-intro {
     color: var(--c-muted);
     margin-bottom: var(--s-12);
-    line-height: 1.7;
   }
 
   .form-notice {
-    background: var(--c-surface-alt, rgba(0, 0, 0, 0.04));
+    background: var(--c-surface);
     border-left: 3px solid var(--c-accent);
     padding: var(--s-3) var(--s-4);
     border-radius: 4px;
     font-size: var(--t-sm);
     color: var(--c-muted);
-    line-height: 1.6;
-    margin-bottom: var(--s-10);
   }
 
   #rsvp-form {
@@ -356,21 +356,12 @@ import Layout from '../../layouts/Layout.astro';
   }
 
   .optional {
-    font-weight: 400;
     text-transform: none;
     letter-spacing: 0;
-    color: var(--c-muted);
-    font-size: var(--t-xs);
   }
 
   .form-actions {
     margin-top: var(--s-8);
-  }
-
-  .email-link {
-    color: var(--c-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   .conditional {
