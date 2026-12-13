@@ -2,32 +2,29 @@
    DESIGN TOKENS
    ============================================================ */
 :root {
-  /* Palette */
-  --c-bg: #f9f7f4;
-  --c-text: #1e1c1a;
-  --c-muted: #6a6460;
-  --c-accent: #8c7b5e;
-  --c-rule: #ddd8d0;
+  /* Colours from the printed invitation */
+  --c-bg: #f4efef;
+  --c-text: #232323;
+  --c-muted: #5f5a5a;
+  --c-accent: #3b6b93; /* darker than the invitation blue so it is readable as text */
+  --c-rule: #9fb9d3;
   --c-white: #ffffff;
-  --c-surface: #f2efe9;
+  --c-surface: #ebe4e4;
   --c-error: #9b2335;
 
-  /* Fonts */
-  --f-display: "Fraunces", Georgia, serif;
-  --f-body: "Figtree", system-ui, sans-serif;
+  --f-display: "Noto Serif Display", Georgia, serif;
+  --f-body: "Bellefair", Georgia, serif;
 
-  /* Type scale */
-  --t-xs: 0.75rem;
-  --t-sm: 0.875rem;
-  --t-base: 1rem;
-  --t-lg: 1.125rem;
-  --t-xl: 1.375rem;
+  /* Larger than usual: Bellefair has very small lowercase letters */
+  --t-xs: 0.875rem;
+  --t-sm: 1rem;
+  --t-base: 1.1875rem;
+  --t-lg: 1.3125rem;
+  --t-xl: 1.5rem;
   --t-2xl: 1.75rem;
   --t-3xl: 2.25rem;
   --t-hero: clamp(2.75rem, 7vw, 5rem);
-  --t-date: clamp(1rem, 2.5vw, 1.375rem);
 
-  /* Spacing */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -38,7 +35,6 @@
   --s-16: 4rem;
   --s-24: 6rem;
 
-  /* Layout */
   --w-content: 640px;
   --w-wide: 900px;
 }
@@ -64,7 +60,7 @@ body {
   color: var(--c-text);
   font-family: var(--f-body);
   font-size: var(--t-base);
-  line-height: 1.6;
+  line-height: 1.7;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -75,28 +71,57 @@ img {
   display: block;
 }
 
+p {
+  text-wrap: pretty;
+}
+
+/* Bellefair has no bold and faked bold smears, so emphasis is colour only */
+strong {
+  font-weight: 400;
+  color: var(--c-text);
+}
+
 a {
   color: inherit;
   text-decoration: none;
 }
 
 /* ============================================================
-   TYPOGRAPHY UTILITIES
+   TYPOGRAPHY
    ============================================================ */
-.display {
-  font-family: var(--f-display);
-  font-weight: 300;
-  font-style: italic;
-  line-height: 1.1;
-}
-
 .label {
-  font-family: var(--f-body);
   font-size: var(--t-xs);
-  font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--c-muted);
+}
+
+.page-title {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: var(--t-3xl);
+  line-height: 1.1;
+  margin-bottom: var(--s-12);
+}
+
+.section-title {
+  font-weight: 400;
+  font-size: var(--t-2xl);
+  line-height: 1.2;
+  margin: var(--s-2) 0 var(--s-4);
+}
+
+.text-link {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Closest free match to the invitation's script "&" */
+.ampersand {
+  font-family: "Stalemate", cursive;
+  text-transform: none;
+  font-size: 1.1em; /* Stalemate's & is small for its size */
 }
 
 .rule {
@@ -105,12 +130,10 @@ a {
 }
 
 /* ============================================================
-   HEADER & NAV
+   HEADER & FOOTER
    ============================================================ */
 .site-header {
   padding: var(--s-6) var(--s-8);
-  position: relative;
-  z-index: 10;
 }
 
 .site-nav {
@@ -119,15 +142,14 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--s-4);
 }
 
 .nav-monogram {
-  font-family: var(--f-display);
-  font-style: italic;
-  font-weight: 300;
-  font-size: var(--t-xl);
+  white-space: nowrap;
+  font-size: var(--t-2xl);
+  letter-spacing: 0.08em;
   color: var(--c-accent);
-  letter-spacing: 0.05em;
 }
 
 .nav-links {
@@ -136,8 +158,9 @@ a {
 }
 
 .nav-links a {
+  white-space: nowrap;
   font-size: var(--t-sm);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--c-muted);
   transition: color 0.2s;
@@ -147,9 +170,6 @@ a {
   color: var(--c-text);
 }
 
-/* ============================================================
-   MAIN & FOOTER
-   ============================================================ */
 main {
   flex: 1;
 }
@@ -157,34 +177,18 @@ main {
 .site-footer {
   padding: var(--s-12) var(--s-8);
   text-align: center;
-}
-
-.site-footer p {
-  font-family: var(--f-display);
-  font-style: italic;
   font-size: var(--t-lg);
-  color: var(--c-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* ============================================================
-   PAGE WRAPPER
+   PAGE
    ============================================================ */
 .page {
   max-width: var(--w-content);
   margin: 0 auto;
   padding: var(--s-16) var(--s-8);
-}
-
-.page--wide {
-  max-width: var(--w-wide);
-}
-
-.page-title {
-  font-family: var(--f-display);
-  font-weight: 300;
-  font-style: italic;
-  font-size: var(--t-3xl);
-  margin-bottom: var(--s-12);
 }
 
 /* ============================================================
@@ -196,7 +200,6 @@ main {
   border: 1px solid var(--c-text);
   font-family: var(--f-body);
   font-size: var(--t-sm);
-  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -229,7 +232,7 @@ main {
 }
 
 /* ============================================================
-   FORM ELEMENTS
+   FORMS
    ============================================================ */
 .field {
   display: flex;
@@ -241,15 +244,14 @@ main {
 .field label,
 .field-legend {
   font-size: var(--t-sm);
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--c-muted);
 }
 
 .field input[type="text"],
-.field input[type="email"],
-.field textarea {
+.field textarea,
+.gate-input-row input {
   font-family: var(--f-body);
   font-size: var(--t-base);
   color: var(--c-text);
@@ -260,11 +262,13 @@ main {
   transition: border-color 0.2s;
   width: 100%;
   -webkit-appearance: none;
+  appearance: none;
   border-radius: 0;
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.gate-input-row input:focus {
   border-color: var(--c-accent);
 }
 
@@ -279,7 +283,8 @@ main {
   gap: var(--s-3);
 }
 
-.radio-label {
+/* .field prefix: outranks ".field label" so answers are not uppercase captions */
+.field .radio-label {
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -289,7 +294,6 @@ main {
   color: var(--c-text);
   text-transform: none;
   letter-spacing: 0;
-  font-weight: 400;
 }
 
 .radio-label input[type="radio"] {
@@ -310,36 +314,12 @@ legend {
   padding: 0 var(--s-2);
 }
 
-/* ============================================================
-   DETAILS GRID
-   ============================================================ */
-.details-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-12);
-  margin-top: var(--s-12);
-}
-
-.detail-block h2 {
-  font-family: var(--f-display);
-  font-style: italic;
-  font-weight: 300;
-  font-size: var(--t-2xl);
-  margin-bottom: var(--s-4);
-}
-
-.detail-block p {
-  color: var(--c-muted);
-  margin-bottom: var(--s-2);
-  line-height: 1.7;
-}
-
-.detail-block .detail-time {
-  font-family: var(--f-display);
-  font-style: italic;
-  font-size: var(--t-xl);
-  color: var(--c-accent);
-  margin-bottom: var(--s-2);
+.form-error {
+  color: var(--c-error);
+  font-size: var(--t-sm);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--c-error);
+  margin-top: var(--s-4);
 }
 
 /* ============================================================
@@ -352,11 +332,7 @@ legend {
   padding: var(--s-16) var(--s-8);
 }
 
-.gate h1 {
-  font-family: var(--f-display);
-  font-style: italic;
-  font-weight: 300;
-  font-size: var(--t-3xl);
+.gate .page-title {
   margin-bottom: var(--s-4);
 }
 
@@ -365,44 +341,19 @@ legend {
   margin-bottom: var(--s-8);
 }
 
+.gate .label {
+  margin-bottom: var(--s-4);
+}
+
 .gate-input-row {
   display: flex;
   gap: var(--s-2);
-}
-
-.gate-input-row input {
-  flex: 1;
-  font-family: var(--f-body);
-  font-size: var(--t-base);
-  border: 1px solid var(--c-rule);
-  padding: var(--s-3) var(--s-4);
-  outline: none;
-  border-radius: 0;
-  -webkit-appearance: none;
-  background: var(--c-white);
-  color: var(--c-text);
-  transition: border-color 0.2s;
-}
-
-.gate-input-row input:focus {
-  border-color: var(--c-accent);
 }
 
 .gate-error {
   color: var(--c-error);
   font-size: var(--t-sm);
   margin-top: var(--s-3);
-}
-
-/* ============================================================
-   FORM MESSAGES
-   ============================================================ */
-.form-error {
-  color: var(--c-error);
-  font-size: var(--t-sm);
-  padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--c-error);
-  margin-top: var(--s-4);
 }
 
 /* ============================================================
@@ -414,16 +365,21 @@ legend {
   }
 
   .nav-links {
-    gap: var(--s-6);
+    gap: var(--s-4);
+  }
+
+  /* Logo and both links must fit on one line on a 360px phone */
+  .nav-monogram {
+    font-size: var(--t-xl);
+  }
+
+  .nav-links a {
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
   }
 
   .page {
     padding: var(--s-12) var(--s-6);
-  }
-
-  .details-grid {
-    grid-template-columns: 1fr;
-    gap: var(--s-8);
   }
 
   .gate-input-row {
@@ -431,9 +387,6 @@ legend {
   }
 }
 
-/* ============================================================
-   REDUCED MOTION
-   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

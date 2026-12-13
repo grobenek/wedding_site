@@ -1,5 +1,5 @@
 ---
-import { COUPLE_A, COUPLE_B, DATE_FULL, DAY_NAME, LOCATION, DATE_ISO } from '../data/wedding.js';
+import { COUPLE_A, COUPLE_B, DATE_FULL, DAY_NAME, LOCATION, DATE_ISO, MAPS_URL } from '../data/wedding.js';
 
 import Layout from '../layouts/Layout.astro';
 ---
@@ -8,7 +8,7 @@ import Layout from '../layouts/Layout.astro';
   <div class="hero">
     <div class="hero-content">
       <p class="label">Pozývame Vás na svadbu</p>
-      <h1 class="hero-names display">
+      <h1 class="hero-names">
         {COUPLE_A}<br />
         <span class="ampersand">&amp;</span><br />
         {COUPLE_B}
@@ -17,25 +17,25 @@ import Layout from '../layouts/Layout.astro';
       <div class="hero-date">
         <span class="label">{DAY_NAME}</span>
         <p class="date-text">{DATE_FULL}</p>
-        <p class="location-text">{LOCATION}</p>
+        <p><a href={MAPS_URL} target="_blank" rel="noopener" class="text-link">{LOCATION}</a></p>
       </div>
 
       <div class="countdown" id="countdown" data-date={DATE_ISO}>
         <div class="countdown-unit">
           <span class="countdown-number" id="cd-days">–</span>
-          <span class="countdown-label">dní</span>
+          <span class="label">dní</span>
         </div>
         <div class="countdown-unit">
           <span class="countdown-number" id="cd-hours">–</span>
-          <span class="countdown-label">hod</span>
+          <span class="label">hod</span>
         </div>
         <div class="countdown-unit">
           <span class="countdown-number" id="cd-minutes">–</span>
-          <span class="countdown-label">min</span>
+          <span class="label">min</span>
         </div>
         <div class="countdown-unit">
           <span class="countdown-number" id="cd-seconds">–</span>
-          <span class="countdown-label">sek</span>
+          <span class="label">sek</span>
         </div>
       </div>
 
@@ -86,33 +86,30 @@ import Layout from '../layouts/Layout.astro';
 </script>
 
 <style>
-    .hero {
-    position: relative;
-    min-height: 100%;
+  .hero {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    padding: 2rem;
+    padding: var(--s-8);
   }
   .hero-content {
-    position: relative;
-    z-index: 1;
     text-align: center;
     max-width: 560px;
   }
-  .hero-content .label {
+  .hero-content > .label {
     margin-bottom: var(--s-8);
   }
+  /* Names as on the invitation */
   .hero-names {
+    font-family: var(--f-display);
+    font-weight: 400;
+    text-transform: uppercase;
     font-size: var(--t-hero);
     line-height: 1.05;
     margin-bottom: var(--s-6);
   }
-  .ampersand {
-    font-size: 0.65em;
-    color: var(--c-accent);
+  .hero-names .ampersand {
     display: inline-block;
     margin: var(--s-1) 0;
   }
@@ -127,16 +124,8 @@ import Layout from '../layouts/Layout.astro';
     margin-bottom: var(--s-2);
   }
   .date-text {
-    font-family: var(--f-display);
-    font-style: italic;
-    font-weight: 300;
     font-size: var(--t-2xl);
     margin-bottom: var(--s-2);
-  }
-  .location-text {
-    color: var(--c-muted);
-    font-size: var(--t-sm);
-    letter-spacing: 0.06em;
   }
   .countdown {
     display: flex;
@@ -155,27 +144,17 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .countdown-number {
-    font-family: var(--f-display);
-    font-style: italic;
-    font-weight: 300;
     font-size: var(--t-2xl);
-    color: var(--c-text);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
 
-  .countdown-label {
-    font-size: var(--t-xs);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--c-muted);
+  .countdown-unit .label {
     margin-top: var(--s-1);
   }
 
-  .countdown-done {
-    font-family: var(--f-display);
-    font-style: italic;
-    font-weight: 300;
+  /* :global because the script inserts this element, so it lacks Astro's scoping attribute */
+  :global(.countdown-done) {
     font-size: var(--t-2xl);
     color: var(--c-accent);
     margin-bottom: var(--s-12);
@@ -188,6 +167,11 @@ import Layout from '../layouts/Layout.astro';
     gap: var(--s-4);
     justify-content: center;
     flex-wrap: wrap;
+  }
+  /* Same width whatever the text, side by side or stacked */
+  .hero-actions .btn {
+    width: 15rem;
+    text-align: center;
   }
   @media (max-width: 600px) {
     .hero {
