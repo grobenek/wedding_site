@@ -144,3 +144,9 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Wedding invitations: guest list and generated QR codes contain private names
+invites/.venv/
+invites/__pycache__/
+invites/*.xlsx
+invites/qr/
